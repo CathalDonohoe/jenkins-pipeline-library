@@ -1,0 +1,71 @@
+# Jenkins Configuration as Code: the whole Jenkins setup lives here.
+# Edit this file, then reload it from Manage Jenkins > Configuration as Code,
+# or restart the container.
+
+jenkins:
+  systemMessage: "Local CI, configured as code. See local-jenkins/casc.yaml in jenkins-pipeline-library."
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD:-admin}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+tool:
+  jdk:
+    installations:
+      - name: jdk21
+        home: /opt/jdk21
+
+unclassified:
+  location:
+    url: http://localhost:8090/
+  globalLibraries:
+    libraries:
+      - name: pipeline-library
+        defaultVersion: main
+        implicit: false
+        allowVersionOverride: true
+        retriever:
+          modernSCM:
+            scm:
+              git:
+                remote: https://github.com/CathalDonohoe/jenkins-pipeline-library.git
+
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+
+jobs:
+  - script: >
+      pipelineJob('node-upgrade-orchestrator') {
+        description('Build, test and deploy the node upgrade orchestrator to the local kind cluster')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/CathalDonohoe/node-upgrade-orchestrator.git')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM {
+                scmpoll_spec('H/5 * * * *')
+              }
+            }
+          }
+        }
+      }

@@ -1,0 +1,38 @@
+# Local Jenkins. Start with:  docker compose up -d --build
+# Then open http://localhost:8090 (admin / admin unless JENKINS_ADMIN_PASSWORD is set).
+#
+# Needs a kind cluster to exist first (kind create cluster --name dev),
+# because Jenkins joins the cluster's 'kind' Docker network to reach it.
+
+services:
+  jenkins:
+    build: .
+    image: local-jenkins:latest
+    container_name: local-jenkins
+    # Root so builds can use the host's Docker socket. Fine for a local
+    # sandbox; a shared Jenkins would use dedicated build agents instead.
+    user: root
+    ports:
+      - "8090:8080"
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-admin}
+      # Containers started by Testcontainers (process tests) run on the host's
+      # Docker, so tests reach them through the host, not localhost
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - maven_repo:/root/.m2
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./casc.yaml:/var/jenkins_conf/casc.yaml:ro
+    networks:
+      - default
+      - kind
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
+  maven_repo:
+
+networks:
+  kind:
+    external: true

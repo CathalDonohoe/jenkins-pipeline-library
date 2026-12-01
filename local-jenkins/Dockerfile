@@ -13,8 +13,11 @@ ARG KIND_VERSION=v0.30.0
 # A full JDK for builds (configured as the 'jdk21' tool in casc.yaml)
 COPY --from=eclipse-temurin:21-jdk /opt/java/openjdk /opt/jdk21
 
-# Docker CLI only: it talks to the host's Docker through the mounted socket
+# Docker CLI only: it talks to the host's Docker through the mounted socket.
+# The buildx plugin makes `docker build` use BuildKit, which the services'
+# Dockerfiles need (e.g. RUN --mount=type=cache for the Maven repository).
 COPY --from=docker:cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
 
 # kubectl, Helm and kind
 RUN curl -fsSL -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETARCH}/kubectl" \
@@ -23,7 +26,8 @@ RUN curl -fsSL -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VE
  && rm -rf "/tmp/linux-${TARGETARCH}" \
  && curl -fsSL -o /usr/local/bin/kind "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-${TARGETARCH}" \
  && chmod +x /usr/local/bin/kubectl /usr/local/bin/kind \
- && kubectl version --client && helm version --short && kind version
+ && kubectl version --client && helm version --short && kind version \
+ && docker buildx version
 
 # Plugins are baked into the image, so a fresh Jenkins starts fully configured
 COPY plugins.txt /usr/share/jenkins/ref/plugins.txt

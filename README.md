@@ -38,7 +38,7 @@ flowchart LR
 
 | Step | What it does |
 |---|---|
-| `javaServicePipeline(imageName, chart, ...)` | The full pipeline above. Options: `release`, `service`, `port`, `healthPath`, `kindCluster`, `namespace` |
+| `javaServicePipeline(imageName, chart, ...)` | The full pipeline above. Options: `release`, `service`, `port`, `healthPath`, `kindCluster`, `namespace`, `mavenGoals` |
 | `mavenVerify(goals: 'verify')` | Runs the Maven wrapper and always publishes JUnit results, even when tests fail |
 | `projectVersion()` | Reads the version from `pom.xml` |
 | `buildImage(name, tag, context, dockerfile)` | Builds a Docker image and returns its reference |

@@ -21,6 +21,7 @@ import com.cathaldonohoe.pipeline.ImageTag
  *   healthPath   path that must return 2xx, default /actuator/health
  *   kindCluster  kind cluster name, default 'dev'
  *   namespace    Kubernetes namespace, default 'default'
+ *   mavenGoals   Maven goals for the build stage, default 'verify'
  */
 def call(Map config) {
     if (!config.imageName || !config.chart) {
@@ -34,6 +35,7 @@ def call(Map config) {
     String healthPath = config.healthPath ?: '/actuator/health'
     String cluster = config.kindCluster ?: 'dev'
     String namespace = config.namespace ?: 'default'
+    String mavenGoals = config.mavenGoals ?: 'verify'
 
     pipeline {
         agent any
@@ -53,7 +55,7 @@ def call(Map config) {
             stage('Build & test') {
                 steps {
                     script {
-                        mavenVerify()
+                        mavenVerify(goals: mavenGoals)
                     }
                 }
             }

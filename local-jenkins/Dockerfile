@@ -8,7 +8,7 @@ USER root
 ARG TARGETARCH
 ARG KUBECTL_VERSION=v1.34.1
 ARG HELM_VERSION=v3.19.0
-ARG KIND_VERSION=v0.30.0
+ARG KIND_VERSION=v0.33.0
 
 # A full JDK for builds (configured as the 'jdk21' tool in casc.yaml)
 COPY --from=eclipse-temurin:21-jdk /opt/java/openjdk /opt/jdk21
